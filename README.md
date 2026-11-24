@@ -4,13 +4,27 @@ Site: https://crunchtimeodds.com
 
 Quickstart: `curl -X GET https://crunchtimeodds.com/api/health`
 
-#### Comprehensive odds API serving a blend of sports betting statistics and real-time odds, providing impactful betting resources for users.
+#### Low-latency odds API for prediction markets, from the data infrastructure the CrunchtimeOdds market making fund trades on.
 
-The Crunchtime API aggregates consistent and accurate odds data from dozens of bookies and sports leagues to provide real-time odds and powerful statistics in a reliable and accessible manner, all in one convenient place. It features robust request handlers with consistent responses and powerful request routing. It can handle a large number of requests efficiently without sacrificing performance or stability, with fast response times to provide users with a seamless experience.
+The Crunchtime API serves consistent, real-time odds from a select set of sustainable (mostly peer-to-peer) exchanges and prediction markets. Every team, game and position maps to one canonical ID across sites, and markets are matched only when their settlement rules align. It features robust request handlers with consistent responses and powerful request routing, with fast response times to provide users with a seamless experience.
 
-[Create an account](https://crunchtimeodds.com) to get started and receive your API key via email for free. You can then login to your account dashboard to view and manage access to our products. The Crunchtime API uses API keys to authenticate requests. We authenticate your private API key using HTTP authorization request headers. Any request to authorized endpoints that doesn't include an API key will return an error.
+Every plan has the same endpoints and differs only by its monthly request quota: each call to a protected `/api/v1` endpoint uses one request (`/api/health` is free). Execution-ready payloads and a WebSocket-as-a-service feed are coming soon; [register your interest](https://crunchtimeodds.com/interest).
 
-Explore the [API documentation](https://crunchtimeodds.com/products/api/docs/overview) for more details.
+[Create an account](https://crunchtimeodds.com/account?register=true) to get started and receive your API key via email for free. You can then login to your account dashboard to view and manage access to our products. The Crunchtime API uses API keys to authenticate requests. We authenticate your private API key using the `x-api-key` request header. Any request to authorized endpoints that doesn't include an API key will return an error.
+
+Explore the [API documentation](https://crunchtimeodds.com/api-docs) and try endpoints in the [API spec](https://crunchtimeodds.com/api-spec) for more details.
+
+| Endpoint | Description |
+| --- | --- |
+| `GET /api/health` | API health and version (no API key) |
+| `GET /api/v1/teams` | Teams |
+| `GET /api/v1/sites` | Sites |
+| `GET /api/v1/positions` | Position types (e.g. `nba-moneyline`, `nba-point-spread`, `nba-total-points-over`) |
+| `GET /api/v1/game_ids?page=` | Game ids, most recent start time first |
+| `GET /api/v1/game?game_id=` | Game details |
+| `GET /api/v1/markets?game_id=&site_id=&position_id=&page=` | Market odds updates (decimal odds), newest first; all filters optional |
+
+Paginated endpoints return 10 items per call, and `page` is the item offset (`0`, `10`, `20`, ...).
 
 ## Setup
 
@@ -28,43 +42,24 @@ The `.env.example` file contains credentials, etc. needed to run code. Supply th
 python3 explore.py
 ```
 
-The `explore.py` script contains code for requesting endpoints and parsing moneyline, over under, and point spread odds response data. Visit the documentation for details on other endpoints and stats. Stay tuned for more examples coming soon!
+The `explore.py` script requests the helper endpoints, then the latest market updates overall and for the first few games, printing decimal and American odds. One run uses 12 requests from your monthly quota. Visit the documentation for details on every endpoint. Stay tuned for more examples coming soon!
 
-Example console output from script:
+Example console output format (values illustrative):
 
 ```bash
-[HEALTH] {'status': 'ok', 'version': '0.2.5'}
-[TEAMS] 433 teams found
-[SITES] 12 sites found
+[HEALTH] {'status': 'ok', 'version': '0.2.7'}
+[TEAMS] ... teams found
+[SITES] ... sites found
+[POSITIONS] ... position types found
 [GAME IDS] page = 0 | found 10 items
-[GAME IDS] page = 1 | found 7 items
-[GAME IDS] 17 game ids found in 2 pages
+[GAME IDS] page = 1 | found 10 items
+[GAME IDS] 20 game ids found in 2 pages
 --------------------------------------------------
-[ML ODDS UPDATE 2024-04-04 20:00:15] MLB | mlb-HoustonAstros-TexasRangers-1712361900 | OvertimeMarkets | Houston-Astros 1.7575757575757576 | Texas-Rangers 2.21
-[ML ODDS UPDATE 2024-04-04 07:00:25] NHL | nhl-Carolina-Washington-1712361600 | Betrivers | Carolina 1.4 | Washington 2.95
-[ML ODDS UPDATE 2024-04-04 07:00:25] NHL | nhl-Detroit-NYRangers-1712361600 | Betrivers | Detroit 2.14 | NY-Rangers 1.7092198581560283
-[ML ODDS UPDATE 2024-04-04 07:00:25] NHL | nhl-Buffalo-Philadelphia-1712361600 | Betrivers | Buffalo 1.8547008547008548 | Philadelphia 1.9433962264150944
-[ML ODDS UPDATE 2024-04-04 07:00:25] NHL | nhl-Colorado-Edmonton-1712361600 | Betrivers | Colorado 1.9433962264150944 | Edmonton 1.8547008547008548
-[ML ODDS UPDATE 2024-04-04 07:00:25] NHL | nhl-Anaheim-Seattle-1712361600 | Betrivers | Anaheim 2.2 | Seattle 1.6578947368421053
-[ML ODDS UPDATE 2024-04-04 07:00:25] NHL | nhl-Vegas-Arizona-1712361600 | Betrivers | Vegas 1.5649717514124293 | Arizona 2.43
-[ML ODDS UPDATE 2024-04-04 08:40:19] NHL | nhl-Vegas-Arizona-1712361600 | Betrivers | Vegas 1.598802395209581 | Arizona 2.35
+[MARKET UPDATE 2025-08-21 17:31:41] mlb-TampaBayRays-StLouisCardinals-1755820800 | prophetx | mlb-pitcher-outs-over | sonny-gray 17.5 | 1.9065420560747666 (-110)
+...
 --------------------------------------------------
-[OU ODDS UPDATE 2024-04-04 20:00:15] MLB | mlb-LosAngelesAngels-BostonRedSox-1712367480 | OvertimeMarkets | over 2.0 | under 1.8333333333333333
-[OU ODDS UPDATE 2024-04-04 21:40:11] MLB | mlb-LosAngelesAngels-BostonRedSox-1712367480 | OvertimeMarkets | over 1.8695652173913044 | under 1.9523809523809523
-[OU ODDS UPDATE 2024-04-04 20:00:15] MLB | mlb-SeattleMariners-MilwaukeeBrewers-1712362200 | OvertimeMarkets | over 1.8333333333333333 | under 2.0
-[OU ODDS UPDATE 2024-04-04 20:00:15] MLB | mlb-HoustonAstros-TexasRangers-1712361900 | OvertimeMarkets | over 1.9523809523809523 | under 1.8695652173913044
-[OU ODDS UPDATE 2024-04-04 12:00:23] NHL | nhl-Carolina-Washington-1712361600 | DraftKings | over 1.9090909090909092 | under 1.9090909090909092
-[OU ODDS UPDATE 2024-04-04 12:00:23] NHL | nhl-Detroit-NYRangers-1712361600 | DraftKings | over 1.9090909090909092 | under 1.9090909090909092
-[OU ODDS UPDATE 2024-04-04 12:00:23] NHL | nhl-Buffalo-Philadelphia-1712361600 | DraftKings | over 1.9523809523809523 | under 1.8695652173913044
-[OU ODDS UPDATE 2024-04-04 12:00:23] NHL | nhl-Colorado-Edmonton-1712361600 | DraftKings | over 2.0 | under 1.8333333333333333
---------------------------------------------------
-[PS ODDS UPDATE 2024-04-04 20:00:15] MLB | mlb-HoustonAstros-TexasRangers-1712361900 | OvertimeMarkets | Houston-Astros 2.15 | Texas-Rangers 1.7407407407407407
-[PS ODDS UPDATE 2024-04-04 12:00:23] NHL | nhl-Carolina-Washington-1712361600 | DraftKings | Carolina 2.05 | Washington 1.8
-[PS ODDS UPDATE 2024-04-04 12:00:23] NHL | nhl-Detroit-NYRangers-1712361600 | DraftKings | Detroit 1.4587155963302751 | NY-Rangers 2.8
-[PS ODDS UPDATE 2024-04-04 12:00:23] NHL | nhl-Buffalo-Philadelphia-1712361600 | DraftKings | Buffalo 2.9 | Philadelphia 1.434782608695652
-[PS ODDS UPDATE 2024-04-04 12:00:23] NHL | nhl-Colorado-Edmonton-1712361600 | DraftKings | Colorado 1.4444444444444444 | Edmonton 2.85
-[PS ODDS UPDATE 2024-04-04 12:40:17] NHL | nhl-Carolina-Washington-1712361600 | Fanduel | Carolina 2.16 | Washington 1.7142857142857142
-[PS ODDS UPDATE 2024-04-04 12:40:17] NHL | nhl-Detroit-NYRangers-1712361600 | Fanduel | Detroit 1.5 | NY-Rangers 2.64
-[PS ODDS UPDATE 2024-04-04 12:40:17] NHL | nhl-Buffalo-Philadelphia-1712361600 | Fanduel | Buffalo 3.1 | Philadelphia 1.3846153846153846
+[GAME] MLB | mlb-Tampa-Bay-Rays vs mlb-St-Louis-Cardinals | starts 2025-08-21 23:35:00
+[MARKET UPDATE 2025-08-21 17:31:41] mlb-TampaBayRays-StLouisCardinals-1755820800 | prophetx | mlb-pitcher-outs-over | sonny-gray 17.5 | 1.9065420560747666 (-110)
+...
 --------------------------------------------------
 ```
