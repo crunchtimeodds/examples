@@ -8,7 +8,7 @@ Quickstart: `curl -X GET https://crunchtimeodds.com/api/health`
 
 The Crunchtime API serves consistent, real-time odds from a select set of sustainable (mostly peer-to-peer) exchanges and prediction markets. Every team, game and position maps to one canonical ID across sites, and markets are matched only when their settlement rules align. It features robust request handlers with consistent responses and powerful request routing, with fast response times to provide users with a seamless experience.
 
-Every plan has the same endpoints and differs only by its monthly request quota: each call to a protected `/api/v1` endpoint uses one request (`/api/health` is free). Execution-ready payloads and a WebSocket-as-a-service feed are coming soon; [register your interest](https://crunchtimeodds.com/interest).
+Every plan has the same endpoints and differs only by its monthly request quota: each call to a protected `/api/v1` endpoint uses one request (`/api/health` is free). Once the monthly quota is used up, calls return `429 Too Many Requests` until it resets or you [upgrade your plan](https://crunchtimeodds.com/plans); a missing or invalid key returns `401`. Execution-ready payloads and a WebSocket-as-a-service feed are coming soon; [register your interest](https://crunchtimeodds.com/interest).
 
 [Create an account](https://crunchtimeodds.com/account?register=true) to get started and receive your API key via email for free. You can then login to your account dashboard to view and manage access to our products. The Crunchtime API uses API keys to authenticate requests. We authenticate your private API key using the `x-api-key` request header. Any request to authorized endpoints that doesn't include an API key will return an error.
 
